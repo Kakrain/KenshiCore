@@ -229,9 +229,9 @@ namespace KenshiCore.UI
         {
             BeginInvoke((MethodInvoker)delegate
             {
-                //if(shouldResetLog)
-                //    getLogForm().Reset();
-                getLogForm().Reset();
+                if(shouldResetLog)
+                    getLogForm().Reset();
+                //getLogForm().Reset();
                 var mods = getSelectedMods();
                 foreach (var mod in mods)
                 {
@@ -648,6 +648,10 @@ namespace KenshiCore.UI
         protected virtual Task AfterModsLoadedAsync()
         {
             return Task.CompletedTask;
+        }
+        protected void AddShowAction(Action<ModItem> action)
+        {
+            showActionCache[action] = true;
         }
         protected void AddToggle(string label,string key, Action<ModItem>? onToggled=null, bool initialState = false)
         {

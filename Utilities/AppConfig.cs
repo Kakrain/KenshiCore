@@ -25,8 +25,8 @@ namespace KenshiCore.Utilities
                     return cfg;
                 }
 
-                string json = File.ReadAllText(ConfigPath);
-                return JsonSerializer.Deserialize<AppConfig>(json) ?? new AppConfig();
+                string? json = CoreUtils.GetFileAsText(ConfigPath);
+                return JsonSerializer.Deserialize<AppConfig>(json??"") ?? new AppConfig();
             }
             catch
             {

@@ -32,6 +32,12 @@ namespace KenshiCore.ReverseEngineering
         }
         public ReverseEngineer(string modn)
         {
+            string ext = Path.GetExtension(modn);
+
+            if (!ext.Equals(".mod")&& !ext.Equals(".data"))
+            {
+                modn = Path.GetFileNameWithoutExtension(modn)+".mod";
+            }  
             this.modname = modn;
         }
         public static ReverseEngineer GenerateEmpty(string name)
@@ -106,7 +112,6 @@ namespace KenshiCore.ReverseEngineering
         }
         public bool LoadModFile(string path)
         {
-            _nextFreeStringIdNumber = -1;
             ModReader mreader = new ModReader();
 
             bool result = mreader.Read(path);
@@ -330,11 +335,6 @@ namespace KenshiCore.ReverseEngineering
             if (ownedtarget == null)
             {
                 ownedtarget = new ModRecord(target.UnknownValue,target.RecordType,target.Id,target.Name,target.StringId,target.ChangeType);
-                //ownedtarget.Name = target.Name;
-                //ownedtarget.SetStringId(target.StringId);
-                //ownedtarget.StringId = target.StringId;
-                //ownedtarget.RecordType = target.RecordType;
-               // ownedtarget.ChangeType = 0;//target.ChangeType;
                 ownedtarget.SetRecordStatus(this.modData.Header!.FileType, "existing");
                 ownedtarget.SetChangeCounter(2);//2 was too low
                 this.modData.AddRecord(ownedtarget);
@@ -495,14 +495,7 @@ namespace KenshiCore.ReverseEngineering
 
             // Create new record
             var newRecord = new ModRecord(0,recordType,0,name,stringId, this.modData.Header!.FileType == 16 ? NEW_V16 : NEW_V17);
-            /*{
-                UnknownValue = 0,
-                Name = name,
-                //StringId = stringId,
-                RecordType = recordType,
-                ChangeType = this.modData.Header!.FileType == 16 ? NEW_V16 : NEW_V17,//ModRecord.ModTypeCodes.FirstOrDefault(kv => kv.Value == recordType).Key,
-                Id = 0
-            };*/
+
             newRecord.SetStringId(stringId);
             this.modData.AddRecord(newRecord);
             return newRecord;
@@ -518,13 +511,14 @@ namespace KenshiCore.ReverseEngineering
 
             ModRecord record = CreateNewRecord(recordType, recordTypeName);
         }
+        
 
-
-        private int _nextFreeStringIdNumber = -1;
+        //private int _nextFreeStringIdNumber = -1;
         private int GetNextFreeStringIdNumber()
         {
-            if (_nextFreeStringIdNumber >= 0)
-                return ++_nextFreeStringIdNumber;
+            
+            if (modData.Header!.lastStringIdNr >= 0)
+                return ++modData.Header!.lastStringIdNr;
             var regex = new Regex(@"^(\d+)-(.+)$");
             int candidate = 10;
 
@@ -539,7 +533,7 @@ namespace KenshiCore.ReverseEngineering
                     candidate = num + 1;
             }
 
-            _nextFreeStringIdNumber = candidate;
+            modData.Header!.lastStringIdNr = candidate;
             return candidate;
         }
         public void SetText(ModRecord record, Func<string, string> modifier)

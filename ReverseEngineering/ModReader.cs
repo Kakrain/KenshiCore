@@ -77,11 +77,10 @@ namespace KenshiCore.ReverseEngineering
             }
 
         }
-        private ModHeader   ParseHeader(ref PrimitiveReader reader)
+        private ModHeader ParseHeader(ref PrimitiveReader reader)
         {
             ModHeader header;
             int fileType = reader.ReadInt();
-            
             switch (fileType)
             {
                 case 15://Naginata

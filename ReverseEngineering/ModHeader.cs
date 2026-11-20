@@ -21,8 +21,6 @@ namespace KenshiCore.ReverseEngineering
 
         private List<string>? Dependencies = null;
         private List<string>? References = null;
-        //public string? Dependencies { get; set; } = null;
-        //public string? References { get; set; } = null;
 
         public bool isDependenciesNull()
         {
@@ -63,15 +61,6 @@ namespace KenshiCore.ReverseEngineering
             }
             return result.ToString();
         }
-        /*public string GetReferences()
-        {
-            return string.Join(",", References ?? new());
-        }
-        public string GetDependencies()
-        {
-            return string.Join(",", Dependencies ?? new());
-        }
-         */
         public List<string> GetDependenciesList()
         {
             return Dependencies ?? new();
@@ -91,6 +80,10 @@ namespace KenshiCore.ReverseEngineering
 
         public int UnknownInt { get; set; }
         public int lastStringIdNr = -1;
+        public int getLastStringIdNr()
+        {
+            return lastStringIdNr;
+        }
         public int RecordCount = 0;
 
         // Only for v17
@@ -158,15 +151,12 @@ namespace KenshiCore.ReverseEngineering
         public override void WriteHeader(ref PrimitiveWriter writer)
         {
             writer.WriteInt(FileType);
-
             writer.WriteInt(ModVersion);
             writer.WriteString(Author!);
             writer.WriteString(Description!);
-            writer.WriteString(GetDependencies());//string.Join(",",Dependencies??new()));
-            writer.WriteString(GetReferences());// string.Join(",", References ?? new()));
-
-            //writer.WriteString(References!);
-            writer.WriteInt(UnknownInt);
+            writer.WriteString(GetDependencies());
+            writer.WriteString(GetReferences());
+            writer.WriteInt(lastStringIdNr); 
 
         }
         public override void ReadHeader(ref PrimitiveReader reader)
@@ -176,9 +166,8 @@ namespace KenshiCore.ReverseEngineering
             Description = reader.ReadString();
             SetDependenciesFromString(reader.ReadString());
             SetReferencesFromString(reader.ReadString());
-            //Dependencies =CoreUtils.SplitModList(reader.ReadString());//reader.ReadString();
-            //References = CoreUtils.SplitModList(reader.ReadString());//reader.ReadString();
-            UnknownInt = reader.ReadInt();
+            lastStringIdNr = reader.ReadInt();
+            //UnknownInt = reader.ReadInt();
 
         }
     }
@@ -190,7 +179,6 @@ namespace KenshiCore.ReverseEngineering
         {
             Details = BuildDetails();
             DetailsLength = Details!.Length;
-
 
             writer.WriteInt(FileType);
 
@@ -205,36 +193,6 @@ namespace KenshiCore.ReverseEngineering
             ModVersion = reader.ReadInt();
             Details = reader.ReadBytes(DetailsLength);
         }
-        /*public byte[] BuildDetails()
-        {
-            var buffer = new ArrayBufferWriter<byte>();
-            var writer = new PrimitiveWriter(buffer);
-
-            CoreUtils.Print($"Dependencies {GetDependencies()}");
-            CoreUtils.Print($"References {GetReferences()}");
-
-            if (Author != null)
-                writer.WriteString(Author);
-            if (Description != null)
-                writer.WriteString(Description);
-            if (!isDependenciesNull())
-                writer.WriteString(GetDependencies());//string.Join(",",Dependencies));
-            if (!isReferencesNull())
-                writer.WriteString(GetReferences());//string.Join(",", References));
-            if (SaveCount != null)
-                writer.WriteUInt32(SaveCount.Value);
-            if (LastMerge != null)
-                writer.WriteUInt32(LastMerge.Value);
-            if (MergeEntries != null)
-                writer.WriteMergeEntries(MergeEntries);
-            if (DeleteRequests != null)
-                writer.WriteDeleteRequests(DeleteRequests);
-            if (UnparsedDetails != null && UnparsedDetails.Length > 0)
-            {
-                writer.WriteBytes(UnparsedDetails);
-            }
-            return buffer.WrittenSpan.ToArray();
-        }*/
         public byte[] BuildDetails()
         {
             var buffer = new ArrayBufferWriter<byte>();

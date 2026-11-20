@@ -1,6 +1,7 @@
 ﻿using KenshiCore.Mods;
 using KenshiCore.ReverseEngineering;
 using KenshiCore.UI;
+using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Text;
 
@@ -25,6 +26,23 @@ namespace KenshiCore.Utilities
         public static ModFormatter GetFormatter()
         {
             return formatter;
+        }
+        public static string? GetFileAsText(string filePath)
+        {
+            if (!File.Exists(filePath))
+                return null;
+
+            try
+            {
+                using var stream = new FileStream(filePath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
+                using var reader = new StreamReader(stream);
+                return reader.ReadToEnd();
+            }
+            catch (IOException ex)
+            {
+                Debug.WriteLine($"Failed to read patch log: {ex.Message}");
+                return "file is busy";
+            }
         }
         private static Action<string>? _additionalCallback = null;
         
@@ -164,8 +182,13 @@ namespace KenshiCore.Utilities
             OnPrint?.Invoke(s, id);
             if (_additionalCallback != null)
                 _additionalCallback(s);
-            if (_logEnabled)
-                WriteDirect($"[{DateTime.Now:HH:mm:ss}] {s}");
+            lock (_lock)
+            {
+                if (_logEnabled)
+                    WriteDirect($"[{DateTime.Now:HH:mm:ss}] {s}");
+            }
+            //if (_logEnabled)
+              //  WriteDirect($"[{DateTime.Now:HH:mm:ss}] {s}");
         }
         public static void Prompt(string s, int id = -1)
         {
@@ -214,25 +237,27 @@ namespace KenshiCore.Utilities
         }
         public static void StartLog(string modName, string outputDir)
         {
-            try
+            lock (_lock)
             {
-                Directory.CreateDirectory(outputDir);
-                _currentLogPath = Path.Combine(outputDir, $"{modName}_patch.log");
-                _logWriter?.Dispose();
+                try
+                {
+                    Directory.CreateDirectory(outputDir);
+                    _currentLogPath = Path.Combine(outputDir, $"{modName}_patch.log");
+                    _logWriter?.Dispose();
 
-                var stream = new FileStream(_currentLogPath,FileMode.Create,FileAccess.Write,FileShare.ReadWrite);
+                    var stream = new FileStream(_currentLogPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
 
-                _logWriter = new StreamWriter(stream, Encoding.UTF8);
-                //_logWriter = new StreamWriter(_currentLogPath, append: false, Encoding.UTF8);
-                _logEnabled = true;
+                    _logWriter = new StreamWriter(stream, Encoding.UTF8);
+                    _logEnabled = true;
 
-                WriteDirect($"[{DateTime.Now}] Starting patch for {modName}");
-                WriteDirect(new string('-', 60));
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[CoreUtils] Failed to start log: {ex.Message}");
-                _logEnabled = false;
+                    WriteDirect($"[{DateTime.Now}] Starting patch for {modName}");
+                    WriteDirect(new string('-', 60));
+                }
+                catch (Exception ex)
+                {
+                    Print($"[CoreUtils] Failed to start log: {ex.Message}");
+                    _logEnabled = false;
+                }
             }
         }
         public static void EndLog(string? summary = null)
