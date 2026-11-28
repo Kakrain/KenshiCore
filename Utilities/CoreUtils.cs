@@ -40,7 +40,7 @@ namespace KenshiCore.Utilities
             }
             catch (IOException ex)
             {
-                Debug.WriteLine($"Failed to read patch log: {ex.Message}");
+                UiService.ShowMessage($"Failed to read patch log: {ex.Message}");
                 return "file is busy";
             }
         }

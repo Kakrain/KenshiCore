@@ -11,8 +11,7 @@ namespace KenshiCore.Utilities
         public string? KenshiPath { get; set; }
         public string? SteamPath { get; set; }
 
-        private static string ConfigPath =>
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "kenshiAppConfig.json");
+        private static string ConfigPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "kenshiAppConfig.json");
 
         public static AppConfig Load()
         {

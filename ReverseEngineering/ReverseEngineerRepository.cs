@@ -350,27 +350,27 @@ namespace KenshiCore.ReverseEngineering
         {
             busy = true;
             Clear();
-            ProgressController progress = ProgressController.Instance;
-            progress.Initialize(mods.Count);
-            int i = 0;
-            foreach (var kv in mods)
+            //ProgressController progress = ProgressController.Instance;
+            //progress.Initialize(mods.Count);
+            //int i = 0;
+            ProgressController.ForEach(mods, kv =>//foreach (var kv in mods)
             {
                 string? path = kv.Value.getModFilePath();//pathSelector(kv.Value);
                 if (string.IsNullOrEmpty(path))
-                    continue;
+                    return;
 
                 var re = new ReverseEngineer(kv.Key);
                 if (!re.LoadModFile(path))
                 {
                     CoreUtils.Print($"Failed to load mod file for {kv.Key} at {path}");
-                    continue;
+                    return;
                 }
                 AddOrUpdate(kv.Key, re);
 
-                i++;
-                progress.Report(i, $"Engineered mod {i}");
-            }
-            progress.Finish();
+                //i++;
+                //progress.Report(i, $"Engineered mod {i}");
+            },"Engineering mods");
+            //progress.Finish();
             busy = false;
         }
     }

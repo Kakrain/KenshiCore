@@ -48,7 +48,7 @@ namespace KenshiCore.Mods
             _baseGameMods.Add("rebirth.mod");
         }
 
-        public void LoadGameDirMods()//string modsPath)
+        public void LoadGameDirMods()
         {
             string modsPath = ModManager.gamedirModsPath!;
             _gameDirMods.Clear();
@@ -57,7 +57,7 @@ namespace KenshiCore.Mods
             foreach (var folder in Directory.GetDirectories(modsPath))
                 _gameDirMods.AddRange(Directory.GetFiles(folder, "*.mod").Select(Path.GetFileName)!);
         }
-        public void LoadWorkshopMods()//string workshopPath)
+        public void LoadWorkshopMods()
         {
             string workshopPath = ModManager.workshopModsPath!;
             _workshopMods.Clear();

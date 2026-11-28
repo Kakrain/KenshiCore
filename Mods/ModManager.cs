@@ -74,8 +74,8 @@ namespace KenshiCore.Mods
         }
         public void solvePaths()
         {
-            steamInstallPath = config.SteamPath ?? FindSteamInstallPath();
-            kenshiPath = config.KenshiPath ?? FindKenshiInstallDir(steamInstallPath);
+            steamInstallPath = !string.IsNullOrEmpty(config.SteamPath) ? config.SteamPath : FindSteamInstallPath(); //config.SteamPath ?? FindSteamInstallPath();
+            kenshiPath = !string.IsNullOrEmpty(config.KenshiPath) ? config.KenshiPath : FindKenshiInstallDir(steamInstallPath);//config.KenshiPath ?? FindKenshiInstallDir(steamInstallPath);
             if (string.IsNullOrEmpty(kenshiPath))
             {
                 UiService.ShowMessage("Kenshi installation not found!\n Please set it manually by clicking the \"Browse\" button.");

@@ -34,7 +34,7 @@ namespace KenshiCore.ReverseEngineering
         {
             string ext = Path.GetExtension(modn);
 
-            if (!ext.Equals(".mod")&& !ext.Equals(".data"))
+            if (!ext.Equals(".mod")&& !ext.Equals(".base"))
             {
                 modn = Path.GetFileNameWithoutExtension(modn)+".mod";
             }  

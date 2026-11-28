@@ -45,6 +45,7 @@ namespace KenshiCore.UI
 
     public class ProtoMainForm : Form
     {
+
         private ListView modsListView;
         private ImageList modIcons = new ImageList();
         protected Dictionary<string, ModItem> mergedMods = new Dictionary<string, ModItem>();
@@ -80,8 +81,10 @@ namespace KenshiCore.UI
         {
             Dock = DockStyle.Fill
         };
-        public ProtoMainForm()
+        protected BaseService service;
+        public ProtoMainForm(BaseService service)
         {
+            this.service = service;
             Text = "Unnamed Proto Main Form";
             Width = 800;
             Height = 500;
@@ -173,14 +176,25 @@ namespace KenshiCore.UI
             {
                 steamDirTextBox.Text = ""; // leave blank if Steam/workshop not found
             }
-            if (!string.IsNullOrEmpty(ModManager.gamedirModsPath) &&!string.IsNullOrEmpty(ModManager.workshopModsPath))
+            /*if (!string.IsNullOrEmpty(ModManager.gamedirModsPath) &&!string.IsNullOrEmpty(ModManager.workshopModsPath))
             {
                 InitializationTask = InitializeAsync();
             }
             else
             {
                 ProgressController.Instance.setLabel("Please set Kenshi directory.");
+            }*/
+        }
+        private void StartInitializationIfReady()
+        {
+            if (!string.IsNullOrEmpty(ModManager.gamedirModsPath) && !string.IsNullOrEmpty(ModManager.workshopModsPath))
+            {
+                InitializationTask = InitializeAsync();
             }
+            /*else
+            {
+                ProgressController.Instance.setLabel("Please set Kenshi directory.");
+            }*/
         }
         private string? GetSteamRootFromWorkshopPath(string? workshopPath)
         {
@@ -338,7 +352,8 @@ namespace KenshiCore.UI
         {
             base.OnLoad(e);
 
-            ThemeManager.ApplyTheme(this);
+            ThemeManager.ApplyTheme(this); 
+            StartInitializationIfReady();
             if (InitializationTask!=null)
                 await InitializationTask;
         }
@@ -401,7 +416,7 @@ namespace KenshiCore.UI
 
         private async Task InitializeAsync()
         {
-            await Task.Run(() => LoadMods());
+            await Task.Run(() => service.initializeService());
             modIcons.ImageSize = new Size(48, 16);
             modsListView.SmallImageList = modIcons;
             modsListView.OwnerDraw = false;//true;
@@ -640,10 +655,6 @@ namespace KenshiCore.UI
             {
                 modsListView.EndUpdate();
             }
-        }
-        protected virtual void LoadMods()
-        {
-            throw new NotImplementedException("Please override LoadMods in your form to load mods into the ModManager.");
         }
         protected virtual Task AfterModsLoadedAsync()
         {

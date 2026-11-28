@@ -7,8 +7,16 @@ namespace KenshiCore.UI
 {
     public static class UiService
     {
+        public static bool Headless { get; set; }
+        public static bool AssumeYes { get; set; } = true;
+
         public static string? PickFolder(string description)
         {
+            if (Headless)
+            {
+                Console.WriteLine($"Please run the main program to select a folder for {description}");
+                return null;
+            }
             using var dialog = new FolderBrowserDialog { Description = description };
             if (dialog.ShowDialog() == DialogResult.OK)
                 return dialog.SelectedPath;
@@ -16,9 +24,13 @@ namespace KenshiCore.UI
         }
         public static bool ShowYesNoQuestion(string message, string caption = "Question")
         {
+            if (Headless)
+            {
+                Console.WriteLine($"{message} -> {(AssumeYes ? "yes" : "no")}");
+                return AssumeYes;
+            }
             var result = MessageBox.Show(
-                message,
-                caption,
+                message, caption,
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 
@@ -26,6 +38,20 @@ namespace KenshiCore.UI
         }
         public static void ShowMessage(string message, string caption = "", MessageBoxIcon icon = MessageBoxIcon.None)
         {
+            if (Headless)
+            {
+                var writer = icon is MessageBoxIcon.Error or MessageBoxIcon.Warning ? Console.Error : Console.Out;
+                string prefix = icon switch
+                {
+                    MessageBoxIcon.Error => "ERROR: ",
+                    MessageBoxIcon.Warning => "WARNING: ",
+                    _ => ""
+                };
+                writer.WriteLine(prefix + message);
+                return;
+            }
+
+
             var owner = Form.ActiveForm ?? (Application.OpenForms.Count > 0 ? Application.OpenForms[0] : null);
             if (owner != null && owner.InvokeRequired)
             {
@@ -121,6 +147,12 @@ namespace KenshiCore.UI
         }
         public static string? PromptForString(string message, string caption = "Input",string defaultValue = "",bool allowEmpty = false)
         {
+            if (Headless)
+            {
+                UiService.ShowMessage($"Please run the main program to write a string for {message}");
+                return string.IsNullOrEmpty(defaultValue) && !allowEmpty ? null : defaultValue;
+            }
+
             var owner = Form.ActiveForm ??(Application.OpenForms.Count > 0? Application.OpenForms[0]: null);
 
             using var dialog = new Form
