@@ -470,6 +470,9 @@ namespace KenshiCore.UI
 
         private void OpenGameDirButton_Click(object? sender, EventArgs e)
         {
+            BaseService.OpenModDirectories(getSelectedMods().Select(m => m.Name).ToList());
+        }
+        /*
             var mods = getSelectedMods();
             foreach (var mod in mods)
             {
@@ -479,7 +482,7 @@ namespace KenshiCore.UI
                 else
                     UiService.ShowMessage($"{modpath} not found!");
             }
-        }
+        }*/
         private void OpenSteamLinkButton_Click(object? sender, EventArgs e)
         {
             var mods= getSelectedMods().Where(m => m.WorkshopId!=-1).ToList();
@@ -664,22 +667,22 @@ namespace KenshiCore.UI
         {
             showActionCache[action] = true;
         }
-        protected void AddToggle(string label,string key, Action<ModItem>? onToggled=null, bool initialState = false)
+        protected void AddToggle(string label,string key, Action<ModItem>? onToggled=null)
         {
             var checkbox = new CheckBox
             {
                 Text = label,
-                Checked = initialState,
+                Checked = CoreUtils.GetToggle(key),
                 AutoSize = true,
                 BackColor = secondary_color,
                 Padding = new Padding(2),
                 Margin = new Padding(3)
             };
 
-            CoreUtils.toggles[key] = initialState;
+            //CoreUtils.toggles[key] = initialState;
             if (onToggled != null)
             {
-                showActionCache[onToggled] = initialState;
+                showActionCache[onToggled] = CoreUtils.GetToggle(key);
             }
 
 
@@ -687,7 +690,9 @@ namespace KenshiCore.UI
             checkbox.CheckedChanged += (s, e) =>
             {
                 bool value = ((CheckBox)s!).Checked;
-                CoreUtils.toggles[key] = value;
+
+                CoreUtils.SetToggle(key, value);
+                //CoreUtils.toggles[key] = value;
 
                 if (onToggled != null)
                 {

@@ -52,7 +52,21 @@ namespace KenshiCore.Utilities
         }
         private static string? _currentLogPath;
         private static bool _logEnabled = false;
-        public static Dictionary<string,bool> toggles { get; } = new Dictionary<string, bool>();
+        private static Dictionary<string,bool> toggles { get; } = new Dictionary<string, bool>();
+        public static void SetToggle(string key, bool defaultValue)
+        {
+            toggles[key] = defaultValue;
+        }
+        public static List<string> GetToggleKeys()
+        {
+            return toggles.Keys.ToList();
+        }
+        public static bool GetToggle(string key)
+        {
+            if (toggles.ContainsKey(key))
+                return toggles[key];
+            throw new KeyNotFoundException($"Toggle key '{key}' not found. SetToggle first");
+        }
         public static List<string> ReadFileAsList(string filePath, bool strict = true)
         {
             if (!strict && !File.Exists(filePath))

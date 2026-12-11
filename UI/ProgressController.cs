@@ -120,7 +120,8 @@ namespace KenshiCore.UI
         }
         private void RenderConsole(bool final)
         {
-            int percent = (int)(100L * _value / _max);
+            //int percent = (int)(100L * _value / _max);
+            int percent = (int)Math.Clamp(100L * _value / _max, 0, 100);
             if (!final && percent == _lastPercent) return;   // nothing visible changed
             _lastPercent = percent;
 
@@ -134,7 +135,8 @@ namespace KenshiCore.UI
                 return;
             }
 
-            int filled = percent * BarWidth / 100;
+            //int filled = percent * BarWidth / 100;
+            int filled = Math.Clamp(percent * BarWidth / 100, 0, BarWidth);
             string line = $"[{new string('#', filled)}{new string('-', BarWidth - filled)}] {percent,3}% {_label}";
 
             int width = GetConsoleWidth();

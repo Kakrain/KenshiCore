@@ -569,7 +569,7 @@ namespace KenshiCore.ReverseEngineering
             {
                 if (ReferenceEquals(existing, record))
                     return;
-                CoreUtils.Print($"Warning: Replacing existing record with StringId '{record.StringId}'", 1);
+                CoreUtils.Print($"Warning: Replacing existing record with StringId '{record.StringId}' was {existing.StringId}", 1);
                 RemoveRecord(existing.StringId);
             }
             _recordsByStringId[record.StringId] = record;

@@ -30,7 +30,18 @@ namespace KenshiCore.Mods
             config = AppConfig.Load();
             solvePaths();
         }
-        
+        public void EnsurePaths(string? kenshiPathOverride = null)
+        {
+
+            if (!string.IsNullOrEmpty(kenshiPathOverride) &&
+                !Instance.TrySetKenshiPath(kenshiPathOverride, out var error)) throw new InvalidOperationException(error);
+
+            if (string.IsNullOrEmpty(kenshiPath))
+                throw new InvalidOperationException("Kenshi directory not found. Set it in the GUI once, or pass --kenshi-path <dir>.");
+
+            if (string.IsNullOrEmpty(workshopModsPath))
+                throw new InvalidOperationException("Steam workshop folder not found. Set the Steam directory in the GUI once.");
+        }
         private static string FindSteamInstallPath()
         {
             string? steamPath =

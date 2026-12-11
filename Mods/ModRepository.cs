@@ -69,7 +69,7 @@ namespace KenshiCore.Mods
                     .Select(f => Path.Combine(new DirectoryInfo(Path.GetDirectoryName(f)!).Name, Path.GetFileName(f))));
             }
         }
-        public void LoadSelectedMods()//string cfgPath)
+        public void LoadSelectedMods()
         {
             string cfgPath = Path.Combine(ModManager.kenshiPath!, "data", "mods.cfg");
             _selectedMods.Clear();

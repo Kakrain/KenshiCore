@@ -1,3 +1,4 @@
+using KenshiCore.Utilities;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -7,12 +8,12 @@ namespace KenshiCore.UI
 {
     public static class UiService
     {
-        public static bool Headless { get; set; }
+        //public static bool Headless { get; set; }
         public static bool AssumeYes { get; set; } = true;
 
         public static string? PickFolder(string description)
         {
-            if (Headless)
+            if (CoreUtils.GetToggle("headless"))
             {
                 Console.WriteLine($"Please run the main program to select a folder for {description}");
                 return null;
@@ -24,7 +25,7 @@ namespace KenshiCore.UI
         }
         public static bool ShowYesNoQuestion(string message, string caption = "Question")
         {
-            if (Headless)
+            if (CoreUtils.GetToggle("headless"))
             {
                 Console.WriteLine($"{message} -> {(AssumeYes ? "yes" : "no")}");
                 return AssumeYes;
@@ -38,7 +39,7 @@ namespace KenshiCore.UI
         }
         public static void ShowMessage(string message, string caption = "", MessageBoxIcon icon = MessageBoxIcon.None)
         {
-            if (Headless)
+            if (CoreUtils.GetToggle("headless"))
             {
                 var writer = icon is MessageBoxIcon.Error or MessageBoxIcon.Warning ? Console.Error : Console.Out;
                 string prefix = icon switch
@@ -147,7 +148,7 @@ namespace KenshiCore.UI
         }
         public static string? PromptForString(string message, string caption = "Input",string defaultValue = "",bool allowEmpty = false)
         {
-            if (Headless)
+            if (CoreUtils.GetToggle("headless"))
             {
                 UiService.ShowMessage($"Please run the main program to write a string for {message}");
                 return string.IsNullOrEmpty(defaultValue) && !allowEmpty ? null : defaultValue;
