@@ -362,15 +362,6 @@ namespace KenshiCore.Mods
         }
         public ModRecord deepClone()
         {
-            /*var copy = new ModRecord
-            {
-                StringId = this.StringId,
-                UnknownValue = this.UnknownValue,
-                RecordType = this.RecordType,
-                Id = this.Id,
-                Name = this.Name,
-                ChangeType = this.ChangeType
-            };*/
             var copy=new ModRecord(this.UnknownValue, this.RecordType, this.Id, this.Name, this.StringId, this.ChangeType);
 
             copy.BoolFields = this.BoolFields != null
@@ -591,6 +582,35 @@ namespace KenshiCore.Mods
             }
             if (other.InstanceFields != null && other.InstanceFields.Count > 0)
             {
+                this.InstanceFields ??= new List<ModInstance>();
+
+                // snapshot of what is already here; deliberately NOT updated inside the loop,
+                // so duplicates inside `other`'s own list are kept as they are
+                var existing = new HashSet<string>(this.InstanceFields.Select(InstanceKey), StringComparer.Ordinal);
+
+                foreach (var inst in other.InstanceFields)
+                {
+                    if (existing.Contains(InstanceKey(inst)))
+                        continue;                                   // this exact instance is already present
+
+                    this.InstanceFields.Add(new ModInstance
+                    {
+                        Id = inst.Id,
+                        Target = inst.Target,
+                        Tx = inst.Tx,
+                        Ty = inst.Ty,
+                        Tz = inst.Tz,
+                        Rw = inst.Rw,
+                        Rx = inst.Rx,
+                        Ry = inst.Ry,
+                        Rz = inst.Rz,
+                        StateCount = inst.StateCount,
+                        States = inst.States != null ? new List<string>(inst.States) : null   // same as deepClone
+                    });
+                }
+            }
+            /*if (other.InstanceFields != null && other.InstanceFields.Count > 0)
+            {
                 if (this.InstanceFields == null)
                     this.InstanceFields = new List<ModInstance>();
 
@@ -612,7 +632,17 @@ namespace KenshiCore.Mods
                             : new List<string>()
                     })
                 );
-            }
+            }*/
+        }
+        private static string InstanceKey(ModInstance i)
+        {
+            string F(float f) => f.ToString("R", CultureInfo.InvariantCulture);
+            return string.Join("|",
+                i.Id ?? "", i.Target ?? "",
+                F(i.Tx), F(i.Ty), F(i.Tz),
+                F(i.Rw), F(i.Rx), F(i.Ry), F(i.Rz),
+                i.StateCount,
+                string.Join(",", i.States ?? new List<string>()));
         }
         public static bool IsDeleted(int[] value)
         {
